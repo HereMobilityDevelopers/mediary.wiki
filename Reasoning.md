@@ -22,7 +22,7 @@ if response, err := client.Do(request); err == nil {
 
 Above example shows how one can use existing tools to log/debug what is sent and received when calling remote HTTP service. However you will need to write this code every time when using `*http.Client` ...
 
-To solve this annoyance let's examine http.Client
+To solve this annoyance let's examine `http.Client`
 ```golang
 type Client struct {
 	// Transport specifies the mechanism by which individual
@@ -123,7 +123,7 @@ func main() {
 		},
 	}
 
-	request, _ := http.NewRequest(http.MethodGet, "http://www.golang.org", nil) // you should check for error here
+	request, _ := http.NewRequest(http.MethodGet, "https://www.golang.org", nil) // you should check for error here
 	client.Do(request)
 }
 ```
