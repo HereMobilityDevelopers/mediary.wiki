@@ -6,7 +6,7 @@ Let's look at logging as an example, there are functions in "net/http/httputil" 
 
 ```golang
 client := http.DefaultClient
-request, _ := http.NewRequest(http.MethodGet, "http://www.golang.org", nil) // you should check for error here
+request, _ := http.NewRequest(http.MethodGet, "https://www.golang.org", nil) // you should check for error here
 // ### Outgoing Request Dump ###
 bytes, _ := httputil.DumpRequestOut(request, true) // and here, don't ignore error
 log.Printf("Request:\n\n%s\n", bytes)
@@ -31,7 +31,7 @@ type Client struct {
 	Transport RoundTripper
 ...
 ```
-This http.RoundTripper interface is the mechanism responsible for HTTP requests and it's defined as
+This `http.RoundTripper` interface is the mechanism responsible for HTTP requests and it's defined as
 ```golang
 type RoundTripper interface {
 	// RoundTrip executes a single HTTP transaction, returning
@@ -66,11 +66,11 @@ func main() {
 			transport: http.DefaultTransport,
 		},
 	}
-	request, _ := http.NewRequest(http.MethodGet, "http://www.golang.org", nil) // you should check for error here
+	request, _ := http.NewRequest(http.MethodGet, "https://www.golang.org", nil) // you should check for error here
 	client.Do(request)
 }
 ```
-Congratulations! we just created an http.Client Interceptor, but it's tightly coupled to `http.RoundTripper`
+Congratulations! we just created an __HTTP Client Interceptor__, but it's tightly coupled to `http.RoundTripper`
 
 Let's examine what we actually did. We implemented a function that receives a `*http.Request` returns a `*http.Response` and we also had a `http.RoundTripper` that we could use to execute an actual call. Then we configured `*http.Client` to use that wrapper as a Transport.
 
@@ -131,7 +131,7 @@ If you paid attention at the beginning we showed how `http.RoundTripper` is defi
 ```golang
 RoundTrip(*Request) (*Response, error)
 ```
-This is exactly how we defined our Handler type. You can see how it's used here
+This is exactly how we defined our __Handler__ type. You can see how it's used here
 ```golang
 ...
 func (general *GeneralRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
