@@ -93,6 +93,7 @@ type Interceptor func(*http.Request, Handler) (*http.Response, error)
 Let's rewrite our above example with these 2 types in mind
 ```golang
 type Handler func(*http.Request) (*http.Response, error)
+
 type Interceptor func(*http.Request, Handler) (*http.Response, error)
 
 type GeneralRoundTripper struct {
@@ -103,7 +104,10 @@ type GeneralRoundTripper struct {
 func (general *GeneralRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 	return general.interceptor(req, general.transport.RoundTrip)
 }
+```
 
+As you can see, our `Interceptor` type function is not coupled to `http.RoundTripper`, hence we can introduce an interceptor function that is "stand-alone"
+```golang
 func DumpingInterceptor(req *http.Request, handler Handler) (*http.Response, error) {
 	bytes, _ := httputil.DumpRequestOut(req, true) // don't ignore error
 	log.Printf("%s\n", bytes)
@@ -127,7 +131,8 @@ func main() {
 	client.Do(request)
 }
 ```
-If you paid attention at the beginning we showed how `http.RoundTripper` is defined. It has one function
+`func DumpingInterceptor` is a function that is unaware of what a `http.RoundTripper` is.
+Look above, at the beginning we showed how `http.RoundTripper` is defined. It has one function
 ```golang
 RoundTrip(*Request) (*Response, error)
 ```
@@ -142,4 +147,4 @@ func (general *GeneralRoundTripper) RoundTrip(req *http.Request) (*http.Response
 
 That's it, now we have a way to define a standalone Interceptor.
 
-But what about multiple Interceptors? We need to define a way to "chain" them so that our `GeneralRoundTripper` will still work. Lucky for you there is a library to do just that...
+But what about multiple Interceptors? We need to define a way to "chain" them so that our `GeneralRoundTripper` will still work. Lucky for you there is a [library](https://github.com/HereMobilityDevelopers/mediary) to do just that... 
